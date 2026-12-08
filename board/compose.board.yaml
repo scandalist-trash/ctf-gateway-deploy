@@ -1,0 +1,49 @@
+services:
+  board-keys:
+    build: .
+    command: ["/bin/sh", "/opt/board/keys.sh"]
+    cap_drop: [ALL]
+    network_mode: none
+    volumes:
+      - board-server-keys:/server
+      - board-client-keys:/client
+
+  board:
+    build: .
+    init: true
+    command: ["/bin/sh", "/opt/board/scoreboard.sh"]
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    networks: [board-underlay]
+    volumes:
+      - board-server-keys:/keys:ro
+    depends_on:
+      board-keys:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://198.18.221.1:8080/scoreboard.json"]
+      interval: 3s
+      timeout: 2s
+      retries: 5
+
+  board-check:
+    build: .
+    command: ["/bin/sh", "/opt/board/client.sh"]
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    networks: [board-underlay]
+    volumes:
+      - board-client-keys:/keys:ro
+      - board-results:/results
+    depends_on:
+      board:
+        condition: service_healthy
+
+networks:
+  board-underlay:
+    internal: true
+
+volumes:
+  board-server-keys:
+  board-client-keys:
+  board-results:

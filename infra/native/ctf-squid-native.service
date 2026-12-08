@@ -1,0 +1,25 @@
+[Unit]
+Description=CTF Squid inspection proxy
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+User=ctf-gateway
+Group=ctf-gateway
+RuntimeDirectory=ctf-squid-native
+RuntimeDirectoryMode=0750
+ExecStartPre=/usr/sbin/squid-openssl -k parse -f /etc/ctf-gateway-native/squid.conf
+ExecStart=/usr/sbin/squid-openssl -N -f /etc/ctf-gateway-native/squid.conf
+ExecReload=/usr/sbin/squid-openssl -k reconfigure -f /etc/ctf-gateway-native/squid.conf
+Restart=on-failure
+RestartSec=3
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/ctf-gateway-native/squid /var/log/ctf-gateway-native/squid
+
+[Install]
+WantedBy=multi-user.target

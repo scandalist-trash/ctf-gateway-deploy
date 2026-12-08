@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+pki/
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+*.srl
+*.log
+*.zip
+__pycache__/

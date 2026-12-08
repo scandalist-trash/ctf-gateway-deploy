@@ -1,0 +1,37 @@
+name: ctf-site-gateway
+
+services:
+  squid:
+    image: ctf-site-squid-webmin:1
+    build:
+      context: ..
+      target: squid
+    init: true
+    restart: unless-stopped
+    environment:
+      CTF_ORIGIN_HOST: "${CTF_ORIGIN_HOST:?Set an organizer-controlled TLS hostname}"
+      CTF_ORIGIN_IP: "${CTF_ORIGIN_IP:?Set the fixed IPv4 address of the origin}"
+      CTF_PLAYER_CIDR: "${CTF_PLAYER_CIDR:?Set the existing authenticated player subnet}"
+    extra_hosts:
+      - "${CTF_ORIGIN_HOST:?Set hostname}=${CTF_ORIGIN_IP:?Set origin address}"
+    ports:
+      - "${CTF_PLAYER_LISTEN_IP:?Set the proxy host IPv4 on the authenticated VLAN}:${CTF_PROXY_PORT:-3128}:3128"
+      - "127.0.0.1:${CTF_WEBMIN_PORT:-10000}:10000"
+    volumes:
+      - ./pki:/pki:ro
+      - ./squid.conf.template:/app/site.conf.template:ro
+      - lists:/state
+      - squid-config:/etc/squid/managed
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - 'import socket, urllib.request; socket.create_connection(("127.0.0.1",3128), 2).close(); urllib.request.build_opener(urllib.request.ProxyHandler({})).open("http://127.0.0.1:10000/", timeout=2).close()'
+      interval: 15s
+      timeout: 4s
+      retries: 5
+
+volumes:
+  lists:
+  squid-config:

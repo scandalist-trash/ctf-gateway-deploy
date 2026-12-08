@@ -1,0 +1,23 @@
+[Unit]
+Description=CTF Webmin Squid administration
+After=ctf-squid-native.service
+Requires=ctf-squid-native.service
+
+[Service]
+Type=exec
+User=ctf-gateway
+Group=ctf-gateway
+RuntimeDirectory=ctf-webmin-native
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/perl /opt/ctf-gateway-native/webmin/miniserv.pl --nofork /etc/ctf-gateway-native/webmin/miniserv.conf
+Restart=on-failure
+RestartSec=3
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/ctf-gateway-native /var/log/ctf-gateway-native/webmin
+
+[Install]
+WantedBy=multi-user.target
